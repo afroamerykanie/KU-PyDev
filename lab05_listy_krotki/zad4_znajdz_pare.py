@@ -20,3 +20,34 @@ if "BEZ_TASOWANIA" not in os.environ:
 revealed = [False] * len(cards)
 
 # TODO: Twój kod poniżej
+
+moves = 0
+
+while not all(revealed):
+    print(" ".join(
+        cards[i] if revealed[i] else "?"
+        for i in range(len(cards))
+    ))
+
+    try:
+        pos1, pos2 = map(int, input().split())
+    except ValueError:
+        continue
+
+    if not (0 <= pos1 < len(cards) and 0 <= pos2 < len(cards)):
+        continue
+
+    if pos1 == pos2:
+        print("Podaj dwie różne karty")
+        continue
+
+    moves += 1
+
+    if cards[pos1] == cards[pos2]:
+        revealed[pos1] = True
+        revealed[pos2] = True
+        print("Para!")
+    else:
+        print("Pudło")
+
+print(f"Koniec gry w {moves} ruchach")
