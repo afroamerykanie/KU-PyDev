@@ -14,3 +14,27 @@ ALPHABET = "abcdefghijklmnopqrstuvwxyz"
 SHIFT = 3
 
 # TODO: Twój kod poniżej
+
+szyfr = {}
+deszyfr = {}
+
+for i, litera in enumerate(ALPHABET):
+    szyfr[litera] = ALPHABET[(i + SHIFT) % len(ALPHABET)]
+    deszyfr[litera] = ALPHABET[(i - SHIFT) % len(ALPHABET)]
+
+tryb = input().strip().lower()
+tekst = input().lower()
+
+if tryb == "s":
+    slownik = szyfr
+elif tryb == "d":
+    slownik = deszyfr
+else:
+    slownik = {}
+
+wynik = ""
+
+for znak in tekst:
+    wynik += slownik.get(znak, znak)
+
+print(wynik)

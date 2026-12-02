@@ -10,3 +10,19 @@
 # Sprawdzanie  x in seen  w zbiorze jest dużo szybsze niż w liście.
 
 # TODO: Twój kod poniżej
+
+slowa = input().split()
+
+seen = set()
+bez_duplikatow = []
+
+for slowo in slowa:
+    if slowo not in seen:
+        seen.add(slowo)
+        bez_duplikatow.append(slowo)
+
+usunieto = len(slowa) - len(bez_duplikatow)
+
+print("Bez duplikatów:", " ".join(bez_duplikatow))
+print("Usunięto:", usunieto)
+print("Unikalne (alfabetycznie):", " ".join(sorted(seen)))
