@@ -7,7 +7,14 @@ def find_by_extension(folder, extension):
 
     Wskazówki: Path(folder).iterdir(), p.is_file(), p.suffix.lower(), p.name
     """
-    raise NotImplementedError
+    ext = extension.lower()
+    if not ext.startswith("."):
+        ext = "." + ext
+    return sorted(
+        p.name
+        for p in Path(folder).iterdir()
+        if p.is_file() and p.suffix.lower() == ext
+    )
 
 
 def organize(folder):
@@ -17,4 +24,14 @@ def organize(folder):
     Zwraca słownik: nazwa_podfolderu -> liczba przeniesionych plików.
     Wskazówki: (folder / "txt").mkdir(exist_ok=True), p.rename(nowa_ścieżka)
     """
-    raise NotImplementedError
+    folder = Path(folder)
+    counts = {}
+    for p in list(folder.iterdir()):          # list(), bo w trakcie tworzymy podfoldery
+        if not p.is_file():
+            continue
+        name = p.suffix.lower().lstrip(".") or "inne"
+        target = folder / name
+        target.mkdir(exist_ok=True)
+        p.rename(target / p.name)
+        counts[name] = counts.get(name, 0) + 1
+    return counts
