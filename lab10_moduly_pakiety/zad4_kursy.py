@@ -13,12 +13,15 @@ URL = "https://api.nbp.pl/api/exchangerates/rates/a/{code}/?format=json"
 def fetch_json(url):
     """Pobiera JSON spod adresu (requests.get(url, timeout=10).json())."""
     import requests  # import tutaj: testy nie wymagają zainstalowanego requests
-    raise NotImplementedError
+    response = requests.get(url, timeout=10)
+    response.raise_for_status()
+    return response.json()
 
 
 def parse_rate(data):
     """Z odpowiedzi API zwraca krotkę (kod, data, kurs_średni), np. ("EUR", "2026-10-06", 4.3699)."""
-    raise NotImplementedError
+    rate = data["rates"][0]
+    return data["code"], rate["effectiveDate"], rate["mid"]
 
 
 def get_rate(code, fetch=fetch_json):
@@ -26,12 +29,13 @@ def get_rate(code, fetch=fetch_json):
 
     Parametr fetch pozwala testom podstawić atrapę zamiast prawdziwego internetu.
     """
-    raise NotImplementedError
+    url = URL.format(code=code.lower())
+    return parse_rate(fetch(url))
 
 
 def convert_pln(amount_pln, rate):
     """Ile waluty kupisz za amount_pln złotych przy danym kursie."""
-    raise NotImplementedError
+    return amount_pln / rate
 
 
 if __name__ == "__main__":
