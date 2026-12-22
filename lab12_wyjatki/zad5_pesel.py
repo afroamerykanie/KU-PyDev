@@ -16,17 +16,53 @@ class PeselError(ValueError):
 
 # TODO: zdefiniuj PeselLengthError, PeselDigitsError, PeselChecksumError dziedziczące po PeselError
 
+class PeselError(ValueError):
+    """Bazowy wyjątek dla błędnego numeru PESEL."""
+
+
+class PeselLengthError(PeselError):
+    """Zła długość numeru."""
+
+
+class PeselDigitsError(PeselError):
+    """Numer zawiera znaki inne niż cyfry."""
+
+
+class PeselChecksumError(PeselError):
+    """Zła cyfra kontrolna."""
 
 def validate(pesel):
     """Zwraca True albo zgłasza odpowiedni wyjątek (długość, cyfry, suma kontrolna)."""
-    raise NotImplementedError
+    if len(pesel) != 11:
+        raise PeselLengthError("PESEL musi mieć 11 znaków")
+    if not (pesel.isascii() and pesel.isdigit()):
+        raise PeselDigitsError("PESEL może zawierać tylko cyfry")
+
+    total = sum(int(digit) * weight for digit, weight in zip(pesel, WEIGHTS))
+    control = (10 - total % 10) % 10
+    if control != int(pesel[10]):
+        raise PeselChecksumError("Błędna cyfra kontrolna")
+    return True
 
 
 def birth_date(pesel):
     """Data urodzenia zakodowana w numerze."""
-    raise NotImplementedError
+    validate(pesel)
+    year = int(pesel[0:2])
+    month_code = int(pesel[2:4])
+    day = int(pesel[4:6])
+
+    centuries = [1900, 2000, 2100, 2200, 1800]
+    century = centuries[month_code // 20]
+    month = month_code % 20
+
+    try:
+        return date(century + year, month, day)
+    except ValueError:
+        raise PeselError("PESEL zawiera niepoprawną datę") from None
 
 
 def sex(pesel):
     """ "K" albo "M"."""
-    raise NotImplementedError
+    validate(pesel)
+    return "K" if int(pesel[9]) % 2 == 0 else "M"

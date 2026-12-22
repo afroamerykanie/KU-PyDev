@@ -8,7 +8,20 @@ def read_config(path):
     - gdy pliku nie ma, zwraca {},
     - gdy linia nie zawiera "=", zgłasza ValueError("Linia 2: brak znaku =")  (numer linii od 1).
     """
-    raise NotImplementedError
+    config = {}
+    try:
+        with open(path, "r") as file:
+            for line_number, line in enumerate(file, start=1):
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                if "=" not in line:
+                    raise ValueError(f"Linia {line_number}: brak znaku =")
+                key, value = map(str.strip, line.split("=", 1))
+                config[key] = value
+    except FileNotFoundError:
+        return {}
+    return config
 
 
 def read_first_line(path, log):
@@ -17,4 +30,9 @@ def read_first_line(path, log):
     Na początku dopisuje do listy log "start", a w bloku finally – "koniec".
     Wyjątku FileNotFoundError NIE łap – ma polecieć dalej, ale finally i tak się wykona.
     """
-    raise NotImplementedError
+    log.append("start")
+    try:
+        with open(path, "r") as file:
+            return file.readline().rstrip("\n")
+    finally:
+        log.append("koniec")
